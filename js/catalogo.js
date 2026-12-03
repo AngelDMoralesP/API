@@ -34,112 +34,86 @@ document.addEventListener("DOMContentLoaded", async() =>{
                                 <span class="badge bg-secondary">${element.category}</span>
                             </div>
 
-                            <button class="btn mt-auto" id="boton${element.id}"></button>
+                            <button class="btn mt-auto" id="boton${element.id}" onclick="accionDinamica(${element.id})"></button>
                         </div>
                      </div>
                 </div>
                 `
                 let boton = document.getElementById(`boton${element.id}`);
 
-if (rol === "Administrador") {
-
-    boton.textContent = "Cambiar precio";
-    boton.classList.add("btn-danger");
-
-} else if (rol === "Cliente") {
-
-    boton.textContent = "Agregar al carrito";
-    boton.classList.add("btn-primary");
-
-}
-
-// Asignar el evento
-boton.addEventListener("click", () => {
-    console.log("Botón presionado:", element.id);
-    accionDinamica(element);
-});
+            if (rol === "Administrador") {
+                boton.textContent = "Cambiar precio";
+                boton.classList.add("btn-danger");
+            } else if (rol === "Cliente") {
+                boton.textContent = "Agregar al carrito";
+                boton.classList.add("btn-primary");
+            }
         }
-        
+                
     } catch (error) {
         mensaje.textContent = "Error al encontrar productos.";
         console.error(error);
     }
-
 });
+
 // funcion para cerrar sesion 
 function cerraSesion(){
     sessionStorage.removeItem('sesionActiva');
     window.location.href="index.html"
 } 
 
-//funcion para cada accion de roles
-function accionDinamica(producto) {
-    console.log("hola");
+// Función para verificar el acceso dependiendo del rol
+function verificarAcceso(rolRequerido){
+    const sesion = JSON.parse(sessionStorage.getItem('sesionActiva'));
+    const rol = sesion.rol;
 
-    const sesion = JSON.parse(sessionStorage.getItem("sesionActiva"));
-
-    if (!sesion) {
-        window.location.href = "index.html";
-        return;
+    if(!sesion){
+        window.location.href="index.html"
+    }else if(rol !== rolRequerido){
+        window.location.href=sesionActiva.url;
+    }else{
+        console.log("sesion verificada");
     }
 
-    if (sesion.rol === "Administrador") {
+    if (rol === "Cliente") {
+     document.getElementById("carrito").addEventListener("click", (e) => {
+    e.preventDefault();
+    window.location.href = "carrito.html";
+});
+}}
 
-        let nuevoPrecio = prompt("Nuevo precio", producto.price);
+//funcion para cada accion de roles
+function accionDinamica(id) {
+    const sesion = JSON.parse(sessionStorage.getItem('sesionActiva'));
+    const rol = sesion.rol;
 
-        if (nuevoPrecio === null || nuevoPrecio.trim() === "") {
+    if (rol === "Administrador") {
+        const elementoPrecio = document.getElementById(`precio${id}`);
+
+        if (!elementoPrecio) {
+            alert("No se encontró el producto");
             return;
         }
 
+        let nuevoPrecio = prompt("Ingresa el nuevo precio:");
+        
+        if (nuevoPrecio === null || nuevoPrecio.trim() === "") {
+            return;
+        }
+        
         nuevoPrecio = Number(nuevoPrecio);
-
+        
         if (isNaN(nuevoPrecio) || nuevoPrecio <= 0) {
             alert("Ingresa un precio válido");
             return;
         }
 
-        producto.price = nuevoPrecio;
-
-        const precioElemento = document.getElementById(`precio${producto.id}`);
-
-        precioElemento.textContent = `$ ${producto.price}`;
-
+        elementoPrecio.textContent = `$${nuevoPrecio.toFixed(2)}`;
         alert("Precio actualizado correctamente");
-
-    } else if (sesion.rol === "Cliente") {
-
-        setElement(producto);
-
+    }else if(rol === "Cliente"){
+        let carrito = JSON.parse(localStorage.getItem("carrito")) || [];
+        carrito.push(id);
+        localStorage.setItem("carrito", JSON.stringify(carrito));
         alert("Producto agregado al carrito");
-
     }
-}
-
-// Función para verificar el acceso dependiendo del rol
-function verificarAcceso(rolRequerido){
-    const sesion = JSON.parse(sessionStorage.getItem('sesionActiva'))
-
-    if(!sesion){
-        window.location.href="index.html"
-    }else if(sesion.rol !== rolRequerido){
-        window.location.href=sesionActiva.url;
-    }else{
-        console.log("sesion verificada");
-    }
-}
-
-if (rol === "Cliente") {
-     document.getElementById("carrito").addEventListener("click", (e) => {
-    e.preventDefault();
-    window.location.href = "carrito.html";
-});
-
-}
-
-
-function setElement(element) {
-    let carrito = JSON.parse(localStorage.getItem("carrito")) || [];
-    carrito.push(element);
-    localStorage.setItem("carrito", JSON.stringify(carrito));
-
 }
