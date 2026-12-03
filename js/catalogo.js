@@ -59,7 +59,7 @@ document.addEventListener("DOMContentLoaded", async() =>{
 // funcion para cerrar sesion 
 function cerraSesion(){
     sessionStorage.removeItem('sesionActiva');
-    window.location.href="index.html"
+    window.location.href="../index.html"
 } 
 
 // Función para verificar el acceso dependiendo del rol
