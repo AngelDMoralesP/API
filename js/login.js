@@ -1,7 +1,7 @@
 //lista de personas (roles)
 const registros = [
-    {user:'admin', pass:'admin123', rol:'Administrador', url:'admin.html'},
-    {user:'usuario1', pass:'pass123', rol:'Cliente', url:'cliente.html'},
+    {user:'admin', pass:'admin123', rol:'Administrador', url:'html/admin.html'},
+    {user:'usuario1', pass:'pass123', rol:'Cliente', url:'html/cliente.html'},
 ];
 
 document.getElementById("btnIngresar").addEventListener("click",async (e) => {
@@ -10,14 +10,9 @@ document.getElementById("btnIngresar").addEventListener("click",async (e) => {
     var inputUser = document.getElementById("inputUser").value.trim(); 
     var inputPass = document.getElementById("inputPass").value.trim();
 
-    //depuracion
-    console.log("inputUser");
-
     const usuarioAutenticado = registros.find(u=> u.user === inputUser && u.pass === inputPass);
 
     if(usuarioAutenticado){
-        //depuracion
-    console.log("inputUser");
         sessionStorage.setItem('sesionActiva', JSON.stringify(usuarioAutenticado));
         window.location.href = usuarioAutenticado.url
     }else{
